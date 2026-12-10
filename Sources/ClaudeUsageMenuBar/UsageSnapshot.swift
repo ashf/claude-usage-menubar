@@ -114,6 +114,38 @@ struct UsagePace {
         guard percentUsed > 0, elapsedDays > 0 else { return nil }
         return percentLeft / (Double(percentUsed) / elapsedDays)
     }
+
+    static let workdayHours = 8..<18
+    static let workday: TimeInterval = TimeInterval(workdayHours.count) * 3_600
+
+    /// Workdays (Mon-Fri, 8am-6pm local) until the limit is hit at the rate per work hour so far;
+    /// nil before any usage or before any work hours have passed in the window.
+    func projectedWorkdaysLeft(now: Date = Date(), calendar: Calendar = .current) -> Double? {
+        let reset = now.addingTimeInterval(secondsUntilReset)
+        let elapsed = Self.workSeconds(from: reset.addingTimeInterval(-Self.week), to: now, calendar: calendar)
+        guard percentUsed > 0, elapsed > 0 else { return nil }
+        return percentLeft / (Double(percentUsed) / elapsed) / Self.workday
+    }
+
+    func workdaysUntilReset(now: Date = Date(), calendar: Calendar = .current) -> Double {
+        Self.workSeconds(from: now, to: now.addingTimeInterval(secondsUntilReset), calendar: calendar) / Self.workday
+    }
+
+    static func workSeconds(from start: Date, to end: Date, calendar: Calendar) -> TimeInterval {
+        var total: TimeInterval = 0
+        var day = calendar.startOfDay(for: start)
+        while day < end {
+            let weekday = calendar.component(.weekday, from: day)
+            if (2...6).contains(weekday),
+               let open = calendar.date(bySettingHour: workdayHours.lowerBound, minute: 0, second: 0, of: day),
+               let close = calendar.date(bySettingHour: workdayHours.upperBound, minute: 0, second: 0, of: day) {
+                total += max(0, min(close, end).timeIntervalSince(max(open, start)))
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
+        }
+        return total
+    }
 }
 
 struct UsageSnapshot: Decodable {
@@ -165,6 +197,13 @@ enum UsageFormat {
         guard let days = pace.projectedDaysLeft else { return perDay }
         if days >= pace.daysUntilReset { return "\(perDay) · lasts past reset" }
         return "\(perDay) · ~\(String(format: "%.1f", days)) days at current pace"
+    }
+
+    /// `~1.6 workdays at current pace (Mon-Fri 8-6)`, or `lasts past reset` when on track.
+    static func workdayPaceLine(for pace: UsagePace, now: Date = Date()) -> String? {
+        guard let workdays = pace.projectedWorkdaysLeft(now: now) else { return nil }
+        if workdays >= pace.workdaysUntilReset(now: now) { return "Workdays (Mon-Fri 8-6): lasts past reset" }
+        return "~\(String(format: "%.1f", workdays)) workdays at current pace (Mon-Fri 8-6)"
     }
 
     /// Menu bar form: `18% · 2h31m`.

@@ -181,6 +181,11 @@ struct MenuContentView: View {
                 Text(UsageFormat.paceLine(for: pace))
                     .font(.system(size: 10))
                     .foregroundStyle(.secondary)
+                if let workdayLine = UsageFormat.workdayPaceLine(for: pace) {
+                    Text(workdayLine)
+                        .font(.system(size: 10))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
