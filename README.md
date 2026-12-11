@@ -21,7 +21,7 @@ Mac, a "Codex Usage" section follows with its session and weekly limits.
 Each weekly row also shows two pace lines:
 
 - the daily budget left and how many days the limit lasts at the current pace;
-- how many workdays it lasts, counting only Monday to Friday, 8am to 6pm local time.
+- how many workdays it lasts at the current pace, out of the workdays left until reset. Workdays count only Monday to Friday, 8am to 6pm local time.
 
 A toggle at the bottom switches to a "Sessions & weekly" layout instead: one
 "Current session" section with the Claude and Codex rows side by side, then one

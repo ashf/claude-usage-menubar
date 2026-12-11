@@ -199,11 +199,11 @@ enum UsageFormat {
         return "\(perDay) · ~\(String(format: "%.1f", days)) days at current pace"
     }
 
-    /// `~1.6 workdays at current pace (Mon-Fri 8-6)`, or `lasts past reset` when on track.
+    /// `~1.7 / 3.0 workdays at current pace (Mon-Fri 8-6)`: workdays until the limit is hit, over workdays until reset.
     static func workdayPaceLine(for pace: UsagePace, now: Date = Date()) -> String? {
-        guard let workdays = pace.projectedWorkdaysLeft(now: now) else { return nil }
-        if workdays >= pace.workdaysUntilReset(now: now) { return "Workdays (Mon-Fri 8-6): lasts past reset" }
-        return "~\(String(format: "%.1f", workdays)) workdays at current pace (Mon-Fri 8-6)"
+        guard let projected = pace.projectedWorkdaysLeft(now: now) else { return nil }
+        let untilReset = pace.workdaysUntilReset(now: now)
+        return "~\(String(format: "%.1f", projected)) / \(String(format: "%.1f", untilReset)) workdays at current pace (Mon-Fri 8-6)"
     }
 
     /// Menu bar form: `18% · 2h31m`.
