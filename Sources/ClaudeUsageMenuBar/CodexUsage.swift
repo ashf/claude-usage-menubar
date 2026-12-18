@@ -86,8 +86,8 @@ enum CodexUsage {
 
     private static func snapshot(_ primary: Window?, _ secondary: Window?) -> UsageSnapshot? {
         let limits = [
-            primary?.limit(kind: "session", group: "session"),
-            secondary?.limit(kind: "weekly", group: "weekly")
+            primary?.limit(defaultGroup: "session"),
+            secondary?.limit(defaultGroup: "weekly")
         ].compactMap { $0 }
         return limits.isEmpty ? nil : UsageSnapshot(limits: limits)
     }
@@ -127,15 +127,20 @@ enum CodexUsage {
     /// The logs spell the reset `resets_at` and the endpoint `reset_at`.
     private struct Window: Decodable {
         let usedPercent: Double
+        let limitWindowSeconds: TimeInterval?
+        let windowMinutes: Double?
         let resetsAt: TimeInterval?
         let resetAt: TimeInterval?
 
         /// A window whose reset has passed since the reading was taken is empty again.
-        func limit(kind: String, group: String) -> UsageLimit {
+        func limit(defaultGroup: String) -> UsageLimit {
+            // Some plans report a weekly limit as their only primary window.
+            let duration = limitWindowSeconds ?? windowMinutes.map { $0 * 60 }
+            let group = duration == UsagePace.week ? "weekly" : defaultGroup
             let reset = (resetsAt ?? resetAt).map(Date.init(timeIntervalSince1970:))
             let expired = reset.map { $0 <= Date() } ?? false
             return UsageLimit(
-                kind: kind,
+                kind: group,
                 group: group,
                 percent: expired ? 0 : Int(usedPercent.rounded()),
                 resetsAt: expired ? nil : reset

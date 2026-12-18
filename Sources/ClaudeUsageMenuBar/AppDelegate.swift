@@ -95,14 +95,13 @@ final class UsageStore: ObservableObject {
         }
     }
 
-    /// The menu bar title: each tool's session percent and time until it
-    /// resets, with Codex left off until a reading exists.
+    /// Prefer the session limit, falling back to the weekly limit for weekly-only Codex plans.
     var menuBarTitle: String {
         var claude: UsageLimit?
         if case .loaded(let snapshot) = state { claude = snapshot.sessionLimit }
 
         var title = "✳ \(claude.map(UsageFormat.compactSession) ?? "◌")"
-        if let codex = codex?.snapshot.sessionLimit {
+        if let snapshot = codex?.snapshot, let codex = snapshot.sessionLimit ?? snapshot.limits(inGroup: "weekly").first {
             title += " | >_ \(UsageFormat.compactSession(codex))"
         }
         return title

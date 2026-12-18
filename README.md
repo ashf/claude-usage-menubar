@@ -7,7 +7,7 @@ Claude desktop app's Settings > Usage panel, always visible in the menu bar.
 
 The menu bar title shows the current session limit for Claude (`✳`) and, once
 a Codex reading exists, for Codex (`>_`): each as a percent and the time until
-that session resets:
+that limit resets. If Codex has only a weekly limit, the title shows it instead.
 
 ```
 ✳ 18% · 2h31m | >_ 40% · 3h12m
@@ -16,7 +16,9 @@ that session resets:
 Clicking it opens a dropdown mirroring the Usage panel: a "Current session"
 row and a "Weekly limits" section (All models plus any per-model rows), each
 with a progress bar and its own reset line. When Codex has been used on this
-Mac, a "Codex Usage" section follows with its session and weekly limits.
+Mac, a "Codex Usage" section follows with the limits available on your plan.
+A seven-day Codex limit appears under "Weekly limits" even when it is the
+only limit. It shows the same percentage per day and workday estimates as Claude.
 
 Each weekly row also shows two pace lines:
 
